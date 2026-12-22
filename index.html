@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tajná vánoční výzva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-green: #0b3b22;
+      --bg-green-dark: #072616;
+      --card-bg: #10492b;
+      --card-border: #d4af37;
+      --accent-red: #b91c1c;
+      --accent-red-hover: #991b1b;
+      --accent-gold: #f0c954;
+      --text-light: #f8faf8;
+      --text-muted: #cbe0d2;
+      --input-bg: #072616;
+      --error: #fca5a5;
+      --success: #86efac;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #135431 0%, var(--bg-green) 48%, var(--bg-green-dark) 100%);
+      color: var(--text-light);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .input-field {
+      background: var(--input-bg);
+      border: 1px solid rgba(240, 201, 84, 0.45);
+      color: #ffffff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(240, 201, 84, 0.25);
+    }
+
+    /* Crossword grid cells */
+    .cw-cell {
+      width: 28px;
+      height: 32px;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border-radius: 6px;
+      background: var(--input-bg);
+      border: 1px solid rgba(240, 201, 84, 0.38);
+      color: #ffffff;
+      outline: none;
+      caret-color: var(--accent-gold);
+      transition: all 0.15s ease;
+      padding: 0;
+    }
+
+    @media (min-width: 390px) {
+      .cw-cell {
+        width: 32px;
+        height: 36px;
+        font-size: 0.98rem;
+      }
+    }
+
+    .cw-cell:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(240, 201, 84, 0.35);
+      transform: scale(1.04);
+    }
+
+    .cw-cell.tajenka-col {
+      background: rgba(185, 28, 28, 0.32);
+      border: 1.5px solid var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .t-cell {
+      background: var(--input-bg);
+      border: 1.5px solid var(--accent-gold);
+      color: var(--accent-gold);
+      box-shadow: 0 0 10px rgba(240, 201, 84, 0.18);
+    }
+
+    .opt-btn {
+      background: var(--input-bg);
+      color: var(--text-light);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: all 0.2s ease;
+    }
+
+    .opt-btn:hover {
+      border-color: rgba(240, 201, 84, 0.65);
+    }
+
+    .opt-btn.selected {
+      background: var(--accent-red);
+      border-color: var(--accent-gold);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(240, 201, 84, 0.4);
+    }
+
+    .btn-primary {
+      background: var(--accent-red);
+      color: #ffffff;
+      border: 1.5px solid var(--accent-gold);
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-red-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .voucher-card {
+      background: linear-gradient(145deg, #135733 0%, #072616 100%);
+      border: 2.5px solid var(--accent-gold);
+      box-shadow:
+        0 0 28px rgba(240, 201, 84, 0.35),
+        0 18px 42px rgba(0, 0, 0, 0.55);
+      animation: goldenGlow 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes goldenGlow {
+      from {
+        box-shadow:
+          0 0 20px rgba(240, 201, 84, 0.28),
+          0 16px 38px rgba(0, 0, 0, 0.5);
+      }
+      to {
+        box-shadow:
+          0 0 38px rgba(240, 201, 84, 0.55),
+          0 18px 44px rgba(0, 0, 0, 0.6);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fadeIn {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+
+    canvas#fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center px-3.5 py-5 sm:py-8">
+  <canvas id="fireworks"></canvas>
+
+  <div class="w-full max-w-[500px] flex flex-col gap-4 relative z-50">
+    <!-- Hlavička -->
+    <header class="text-center px-2 pt-2 pb-1">
+      <h1 class="text-[1.75rem] sm:text-3xl font-extrabold text-[#f0c954] tracking-wide mb-2 drop-shadow">
+        Tajná vánoční výzva
+      </h1>
+      <p class="text-sm sm:text-[0.95rem] leading-relaxed text-[#cbe0d2]">
+        Pod stromečkem tě čeká digitální dárek, ale aby to nebylo moc jednoduché, musíš si ho odemknout.
+      </p>
+    </header>
+
+    <!-- Ukazatel postupu -->
+    <section aria-label="Stav odemykání" class="bg-black/30 border border-[#f0c954]/35 rounded-2xl p-3.5">
+      <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-[#f0c954] mb-2">
+        <span>Stav odemykání</span>
+        <span id="progress-count">Krok 1 ze 3</span>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div id="pill-1" class="text-center text-xs font-bold py-2 px-1 rounded-lg bg-[#b91c1c] text-white border border-[#f0c954] transition-all">
+          1. Křížovka
+        </div>
+        <div id="pill-2" class="text-center text-xs font-bold py-2 px-1 rounded-lg bg-white/10 text-[#cbe0d2] border border-transparent transition-all">
+          2. Řady
+        </div>
+        <div id="pill-3" class="text-center text-xs font-bold py-2 px-1 rounded-lg bg-white/10 text-[#cbe0d2] border border-transparent transition-all">
+          3. Hádanka
+        </div>
+      </div>
+    </section>
+
+    <!-- KROK 1: 1. Křížovka -->
+    <section id="step-1" class="card rounded-2xl p-4 sm:p-5 animate-fadeIn">
+      <h2 class="text-xl font-extrabold text-[#f0c954] mb-1.5">1. Křížovka</h2>
+      <p class="text-sm text-[#cbe0d2] leading-relaxed mb-4">
+        Doplň jednotlivá písmena do řádků. Zvýrazněný první sloupec ti dole automaticky složí tajenku.
+      </p>
+
+      <!-- Dynamická mřížka křížovky -->
+      <div id="crossword-container" class="flex flex-col gap-3.5 mb-4"></div>
+
+      <!-- Automaticky složená tajenka (bez nutnosti opisovat) -->
+      <div class="bg-black/30 border border-dashed border-[#f0c954] rounded-xl p-3.5 mb-4 text-center">
+        <div class="text-xs sm:text-sm font-bold text-[#f0c954] mb-2.5 tracking-wide">
+          Tajenka ze zvýrazněných políček:
+        </div>
+        <div id="tajenka-preview" class="flex justify-center gap-2">
+          <div class="t-cell w-9 h-10 rounded-lg flex items-center justify-center font-extrabold text-base">?</div>
+          <div class="t-cell w-9 h-10 rounded-lg flex items-center justify-center font-extrabold text-base">?</div>
+          <div class="t-cell w-9 h-10 rounded-lg flex items-center justify-center font-extrabold text-base">?</div>
+          <div class="t-cell w-9 h-10 rounded-lg flex items-center justify-center font-extrabold text-base">?</div>
+          <div class="t-cell w-9 h-10 rounded-lg flex items-center justify-center font-extrabold text-base">?</div>
+        </div>
+      </div>
+
+      <button type="button" onclick="checkStep1()" class="btn-primary w-full py-3 px-4 rounded-xl text-base font-extrabold cursor-pointer">
+        Odemknout další krok
+      </button>
+      <div id="fb-1" class="mt-2.5 text-sm font-semibold text-center min-h-[20px]"></div>
+    </section>
+
+    <!-- KROK 2: 2. Řady -->
+    <section id="step-2" class="card rounded-2xl p-4 sm:p-5 hidden animate-fadeIn">
+      <h2 class="text-xl font-extrabold text-[#f0c954] mb-1.5">2. Řady</h2>
+      <p class="text-sm text-[#cbe0d2] leading-relaxed mb-4">
+        V každé z následujících řad klikni na jednu položku, která do ní nepatří.
+      </p>
+
+      <!-- Řada 1: Jezdci -->
+      <div class="bg-black/25 border border-[#f0c954]/25 rounded-xl p-3 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-base font-bold text-[#f0c954]">Jezdci</span>
+          <button type="button" onclick="toggleHint('hint-riders')"
+            class="text-xs font-bold text-[#f0c954] border border-[#f0c954]/60 px-2.5 py-1 rounded-full hover:bg-[#f0c954]/10 transition-colors cursor-pointer">
+            Nápověda
+          </button>
+        </div>
+        <div id="hint-riders" class="hidden text-xs text-[#cbe0d2] bg-black/30 px-3 py-2 rounded-lg mb-2">
+          Podle kategorie.
+        </div>
+        <div class="grid grid-cols-2 gap-2" data-group="0">
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(0, 0, this)">Charlie Rolls</button>
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(0, 1, this)">Daniel Barón</button>
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(0, 2, this)">Julen Saénz</button>
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(0, 3, this)">Borja Conejos</button>
+        </div>
+      </div>
+
+      <!-- Řada 2: Výrobci -->
+      <div class="bg-black/25 border border-[#f0c954]/25 rounded-xl p-3 mb-3">
+        <div class="text-base font-bold text-[#f0c954] mb-2">Výrobci</div>
+        <div class="grid grid-cols-2 gap-2" data-group="1">
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(1, 0, this)">Clean</button>
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(1, 1, this)">Crewkerz</button>
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(1, 2, this)">Comas</button>
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(1, 3, this)">Hope</button>
+        </div>
+      </div>
+
+      <!-- Řada 3: Pravidla -->
+      <div class="bg-black/25 border border-[#f0c954]/25 rounded-xl p-3 mb-3">
+        <div class="text-base font-bold text-[#f0c954] mb-2">Pravidla</div>
+        <div class="grid grid-cols-1 gap-2" data-group="2">
+          <button type="button" class="opt-btn py-2.5 px-3 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(2, 0, this)">Postavení se nohou za pásku</button>
+          <button type="button" class="opt-btn py-2.5 px-3 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(2, 1, this)">Obě nohy na zemi zároveň</button>
+          <button type="button" class="opt-btn py-2.5 px-3 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(2, 2, this)">Dotek řídítek o zem</button>
+          <button type="button" class="opt-btn py-2.5 px-3 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(2, 3, this)">Přetržení vytyčovací pásky</button>
+        </div>
+      </div>
+
+      <!-- Řada 4: Vybavení -->
+      <div class="bg-black/25 border border-[#f0c954]/25 rounded-xl p-3 mb-4">
+        <div class="text-base font-bold text-[#f0c954] mb-2">Vybavení</div>
+        <div class="grid grid-cols-2 gap-2" data-group="3">
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(3, 0, this)">Dres</button>
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(3, 1, this)">Startovní číslo</button>
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(3, 2, this)">Stopky</button>
+          <button type="button" class="opt-btn py-2.5 px-2 rounded-lg text-sm font-semibold cursor-pointer" onclick="selectOpt(3, 3, this)">Gel</button>
+        </div>
+      </div>
+
+      <button type="button" onclick="checkStep2()" class="btn-primary w-full py-3 px-4 rounded-xl text-base font-extrabold cursor-pointer">
+        Odemknout poslední krok
+      </button>
+      <div id="fb-2" class="mt-2.5 text-sm font-semibold text-center min-h-[20px]"></div>
+    </section>
+
+    <!-- KROK 3: 3. Hádanka -->
+    <section id="step-3" class="card rounded-2xl p-4 sm:p-5 hidden animate-fadeIn">
+      <h2 class="text-xl font-extrabold text-[#f0c954] mb-1.5">3. Hádanka</h2>
+      <p class="text-sm text-[#cbe0d2] leading-relaxed mb-4">
+        Poslední překážka před dárkem. Odpověz jedním slovem.
+      </p>
+
+      <div class="bg-black/30 border-l-4 border-[#f0c954] rounded-r-xl p-4 text-sm sm:text-[0.95rem] leading-relaxed text-[#f8faf8] mb-4">
+        Stojíš v místnosti bez oken, ve které jsou zavřené dveře a uprostřed ní jsou jen tři vypínače označené 1, 2 a 3. Jeden z nich rozsvěcí jedinou žárovku ve vedlejší místnosti. Do vedlejší místnosti smíš vstoupit jen jednou. Všechny žárovky jsou klasické wolframové. Kterou fyzikální vlastnost žárovky (mimo světla) musíš využít, abys zjistil správný vypínač?
+      </div>
+
+      <input type="text" id="riddle-input" placeholder="Odpověď jedním slovem"
+        class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold mb-4" />
+
+      <button type="button" onclick="checkStep3()" class="btn-primary w-full py-3 px-4 rounded-xl text-base font-extrabold cursor-pointer">
+        Odemknout dárek
+      </button>
+      <div id="fb-3" class="mt-2.5 text-sm font-semibold text-center min-h-[20px]"></div>
+    </section>
+
+    <!-- ODMĚNA / VOUCHER -->
+    <section id="step-reward" class="hidden animate-fadeIn">
+      <div class="voucher-card rounded-2xl p-6 text-center relative overflow-hidden">
+        <span class="inline-block bg-[#b91c1c] text-white text-xs font-extrabold uppercase tracking-widest px-3.5 py-1.5 rounded-full border border-[#f0c954] mb-3 shadow">
+          Odemčeno
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-[#f0c954] mb-3 drop-shadow">
+          Vánoční AI poukaz
+        </h2>
+        <p class="text-sm sm:text-[0.95rem] leading-relaxed text-[#f8faf8] mb-4">
+          Výzva je splněna! Protože se digitální předplatné špatně balí do papíru a eura už na účtu mám, dostáváš svůj vlastní AI poukaz.
+        </p>
+
+        <div class="bg-black/30 border border-[#f0c954]/30 rounded-xl p-4 text-left text-sm leading-relaxed text-[#cbe0d2] space-y-1.5">
+          <div class="font-bold text-[#f0c954] mb-1">Jak to aktivovat:</div>
+          <div>1. Vyber si službu - např. Claude, ChatGPT nebo jinou AI dle chuti.</div>
+          <div>2. Napiš mi, až ji budeš chtít zapnout.</div>
+          <div>3. Zaplatím to rovnou v eurech.</div>
+        </div>
+
+        <button type="button" onclick="resetQuiz()"
+          class="mt-5 w-full py-2.5 px-4 rounded-xl bg-black/35 hover:bg-black/50 border border-[#f0c954]/55 text-[#f0c954] text-sm font-bold transition-colors cursor-pointer">
+          Zkusit výzvu znovu
+        </button>
+      </div>
+    </section>
+
+    <!-- Patička -->
+    <footer class="text-center text-sm text-[#cbe0d2] pt-2 pb-1 tracking-wide">
+      Vyrobeno speciálně pro tebe
+    </footer>
+  </div>
+
+  <script>
+    const clues = [
+      { num: 1, text: "Dočasná forma, do které se lije směs, než ztuhne a unese sama sebe.", len: 7 },   // BEDNĚNÍ
+      { num: 2, text: "Schopnost materiálu vrátit se po odlehčení do původního tvaru.", len: 10 },     // ELASTICITA
+      { num: 3, text: "Bod, ve kterém je soustředěna hmotnost celého tělesa či konstrukce.", len: 7 }, // TĚŽIŠTĚ
+      { num: 4, text: "Ochranná a pohledová vrstva na stěnách či stropech.", len: 6 },                // OMÍTKA
+      { num: 5, text: "Geodetická metoda pro určování výškových rozdílů na stavbě.", len: 8 }          // NIVELACE
+    ];
+
+    function norm(str) {
+      return (str || "")
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function buildCrossword() {
+      const container = document.getElementById("crossword-container");
+      container.innerHTML = "";
+
+      clues.forEach((clue, rIdx) => {
+        const card = document.createElement("div");
+        card.className = "bg-black/25 border border-[#f0c954]/25 rounded-xl p-3";
+
+        const label = document.createElement("div");
+        label.className = "text-xs sm:text-sm text-[#f8faf8] leading-snug mb-2";
+        label.textContent = `${clue.num}. ${clue.text}`;
+        card.appendChild(label);
+
+        const rowWrap = document.createElement("div");
+        rowWrap.className = "flex items-center gap-1 flex-wrap";
+
+        for (let cIdx = 0; cIdx < clue.len; cIdx++) {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.maxLength = 1;
+          input.dataset.row = rIdx;
+          input.dataset.col = cIdx;
+          input.setAttribute("aria-label", `Řádek ${clue.num}, písmeno ${cIdx + 1}`);
+          input.className = "cw-cell" + (cIdx === 0 ? " tajenka-col" : "");
+
+          input.addEventListener("input", (e) => {
+            const val = e.target.value.replace(/\s+/g, "");
+            e.target.value = val ? val.slice(-1).toUpperCase() : "";
+            updateTajenka();
+            if (e.target.value && cIdx < clue.len - 1) {
+              const next = container.querySelector(`.cw-cell[data-row="${rIdx}"][data-col="${cIdx + 1}"]`);
+              if (next) next.focus();
+            }
+          });
+
+          input.addEventListener("keydown", (e) => {
+            if (e.key === "Backspace" && !e.target.value && cIdx > 0) {
+              const prev = container.querySelector(`.cw-cell[data-row="${rIdx}"][data-col="${cIdx - 1}"]`);
+              if (prev) prev.focus();
+            } else if (e.key === "ArrowRight" && cIdx < clue.len - 1) {
+              const next = container.querySelector(`.cw-cell[data-row="${rIdx}"][data-col="${cIdx + 1}"]`);
+              if (next) next.focus();
+            } else if (e.key === "ArrowLeft" && cIdx > 0) {
+              const prev = container.querySelector(`.cw-cell[data-row="${rIdx}"][data-col="${cIdx - 1}"]`);
+              if (prev) prev.focus();
+            } else if (e.key === "ArrowDown" && rIdx < clues.length - 1) {
+              const targetCol = Math.min(cIdx, clues[rIdx + 1].len - 1);
+              const down = container.querySelector(`.cw-cell[data-row="${rIdx + 1}"][data-col="${targetCol}"]`);
+              if (down) down.focus();
+            } else if (e.key === "ArrowUp" && rIdx > 0) {
+              const targetCol = Math.min(cIdx, clues[rIdx - 1].len - 1);
+              const up = container.querySelector(`.cw-cell[data-row="${rIdx - 1}"][data-col="${targetCol}"]`);
+              if (up) up.focus();
+            }
+          });
+
+          rowWrap.appendChild(input);
+        }
+
+        card.appendChild(rowWrap);
+        container.appendChild(card);
+      });
+    }
+
+    function getTajenkaValue() {
+      let word = "";
+      for (let r = 0; r < clues.length; r++) {
+        const firstCell = document.querySelector(`.cw-cell[data-row="${r}"][data-col="0"]`);
+        word += firstCell ? (firstCell.value || "") : "";
+      }
+      return word;
+    }
+
+    function updateTajenka() {
+      const cells = document.querySelectorAll("#tajenka-preview .t-cell");
+      for (let r = 0; r < clues.length; r++) {
+        const firstCell = document.querySelector(`.cw-cell[data-row="${r}"][data-col="0"]`);
+        const val = firstCell ? firstCell.value.trim() : "";
+        cells[r].textContent = val ? val.toUpperCase() : "?";
+      }
+    }
+
+    function setStepUI(current) {
+      ["step-1", "step-2", "step-3", "step-reward"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden");
+      });
+
+      const activeClasses = ["bg-[#b91c1c]", "text-white", "border-[#f0c954]"];
+      const doneClasses = ["bg-[#15803d]", "text-white", "border-[#86efac]"];
+      const idleClasses = ["bg-white/10", "text-[#cbe0d2]", "border-transparent"];
+
+      function setPill(num, state) {
+        const el = document.getElementById(`pill-${num}`);
+        el.classList.remove(...activeClasses, ...doneClasses, ...idleClasses);
+        if (state === "active") el.classList.add(...activeClasses);
+        else if (state === "done") el.classList.add(...doneClasses);
+        else el.classList.add(...idleClasses);
+      }
+
+      stopFireworks();
+
+      if (current === 1) {
+        document.getElementById("step-1").classList.remove("hidden");
+        setPill(1, "active");
+        setPill(2, "idle");
+        setPill(3, "idle");
+        document.getElementById("progress-count").textContent = "Krok 1 ze 3";
+      } else if (current === 2) {
+        document.getElementById("step-2").classList.remove("hidden");
+        setPill(1, "done");
+        setPill(2, "active");
+        setPill(3, "idle");
+        document.getElementById("progress-count").textContent = "Krok 2 ze 3";
+      } else if (current === 3) {
+        document.getElementById("step-3").classList.remove("hidden");
+        setPill(1, "done");
+        setPill(2, "done");
+        setPill(3, "active");
+        document.getElementById("progress-count").textContent = "Krok 3 ze 3";
+      } else if (current === 4) {
+        document.getElementById("step-reward").classList.remove("hidden");
+        setPill(1, "done");
+        setPill(2, "done");
+        setPill(3, "done");
+        document.getElementById("progress-count").textContent = "Odemčeno!";
+        startFireworks();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function checkStep1() {
+      const tajenka = norm(getTajenkaValue());
+      const fb = document.getElementById("fb-1");
+      if (tajenka === "beton") {
+        fb.className = "mt-2.5 text-sm font-semibold text-center min-h-[20px] text-[#86efac]";
+        fb.textContent = "Správně! První krok odemčen.";
+        setTimeout(() => setStepUI(2), 500);
+      } else {
+        fb.className = "mt-2.5 text-sm font-semibold text-center min-h-[20px] text-[#fca5a5]";
+        fb.textContent = "Tajenka ještě nesedí. Zkontroluj zvýrazněná první písmena.";
+      }
+    }
+
+    const selected = [null, null, null, null];
+    const correctRows = [3, 3, 0, 2]; // Borja Conejos, Hope, Postavení se nohou za pásku, Stopky
+
+    function selectOpt(group, idx, btn) {
+      selected[group] = idx;
+      const parent = btn.closest("[data-group]");
+      parent.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function toggleHint(id) {
+      document.getElementById(id).classList.toggle("hidden");
+    }
+
+    function checkStep2() {
+      const fb = document.getElementById("fb-2");
+      if (selected.includes(null)) {
+        fb.className = "mt-2.5 text-sm font-semibold text-center min-h-[20px] text-[#fca5a5]";
+        fb.textContent = "Vyber jednu položku v každé ze čtyř řad.";
+        return;
+      }
+      const allRight = correctRows.every((ans, i) => selected[i] === ans);
+      if (allRight) {
+        fb.className = "mt-2.5 text-sm font-semibold text-center min-h-[20px] text-[#86efac]";
+        fb.textContent = "Paráda! Všechny řady správně.";
+        setTimeout(() => setStepUI(3), 500);
+      } else {
+        fb.className = "mt-2.5 text-sm font-semibold text-center min-h-[20px] text-[#fca5a5]";
+        fb.textContent = "Některá řada ještě nesedí. Zkus se nad nimi ještě jednou zamyslet.";
+      }
+    }
+
+    function checkStep3() {
+      const ans = norm(document.getElementById("riddle-input").value);
+      const fb = document.getElementById("fb-3");
+      const accepted = ["teplo", "teplota", "zahrati", "horko"];
+      if (accepted.includes(ans)) {
+        fb.className = "mt-2.5 text-sm font-semibold text-center min-h-[20px] text-[#86efac]";
+        fb.textContent = "Vyřešeno! Otevírám tvůj dárek...";
+        setTimeout(() => setStepUI(4), 550);
+      } else {
+        fb.className = "mt-2.5 text-sm font-semibold text-center min-h-[20px] text-[#fca5a5]";
+        fb.textContent = "Zkus jinou fyzikální vlastnost žárovky (stačí jedno slovo).";
+      }
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll(".cw-cell").forEach((inp) => (inp.value = ""));
+      updateTajenka();
+      document.getElementById("riddle-input").value = "";
+      for (let i = 0; i < selected.length; i++) selected[i] = null;
+      document.querySelectorAll(".opt-btn").forEach((b) => b.classList.remove("selected"));
+      document.getElementById("hint-riders").classList.add("hidden");
+      ["fb-1", "fb-2", "fb-3"].forEach((id) => {
+        document.getElementById(id).textContent = "";
+      });
+      setStepUI(1);
+    }
+
+    // Continuous celebratory fireworks animation
+    let fwAnimId = null;
+    let fwParticles = [];
+    let fwRockets = [];
+    let fwTimer = 0;
+
+    function resizeFireworks() {
+      const canvas = document.getElementById("fireworks");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function spawnRocket(w, h) {
+      const colors = ["#f0c954", "#ff4d4d", "#4ade80", "#ffffff", "#fbbf24", "#f87171"];
+      fwRockets.push({
+        x: Math.random() * w * 0.8 + w * 0.1,
+        y: h + 10,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: -(Math.random() * 4.5 + 8.5),
+        targetY: Math.random() * h * 0.42 + h * 0.12,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+
+    function explode(x, y, color) {
+      const count = 42;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = Math.random() * 3.8 + 1.4;
+        fwParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.015 + 0.012,
+          color,
+          size: Math.random() * 2.2 + 1.8
+        });
+      }
+    }
+
+    function loopFireworks() {
+      const canvas = document.getElementById("fireworks");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      fwTimer++;
+      if (fwTimer % 36 === 0) {
+        spawnRocket(w, h);
+      }
+
+      for (let i = fwRockets.length - 1; i >= 0; i--) {
+        const r = fwRockets[i];
+        r.x += r.vx;
+        r.y += r.vy;
+        r.vy += 0.12;
+
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = r.color;
+        ctx.fill();
+
+        if (r.y <= r.targetY || r.vy >= 0) {
+          explode(r.x, r.y, r.color);
+          fwRockets.splice(i, 1);
+        }
+      }
+
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = p.alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      fwAnimId = requestAnimationFrame(loopFireworks);
+    }
+
+    function startFireworks() {
+      resizeFireworks();
+      fwParticles = [];
+      fwRockets = [];
+      fwTimer = 0;
+      const canvas = document.getElementById("fireworks");
+      spawnRocket(canvas.width, canvas.height);
+      spawnRocket(canvas.width, canvas.height);
+      if (!fwAnimId) loopFireworks();
+    }
+
+    function stopFireworks() {
+      if (fwAnimId) {
+        cancelAnimationFrame(fwAnimId);
+        fwAnimId = null;
+      }
+      fwParticles = [];
+      fwRockets = [];
+      const canvas = document.getElementById("fireworks");
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    window.addEventListener("resize", resizeFireworks);
+
+    window.onload = function () {
+      resizeFireworks();
+      buildCrossword();
+    };
+  </script>
+</body>
+</html>
